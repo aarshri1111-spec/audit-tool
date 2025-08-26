@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AuditPro — Admin</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">Audit<span>Pro</span></div>
+    <nav><a href="/">Back to App</a></nav>
+  </header>
+
+  <section class="admin">
+    <h2>Client API Keys</h2>
+    {% if message %}<div class="status">{{ message }}</div>{% endif %}
+
+    <form method="post" class="admin-form">
+      <input type="text" name="client_name" placeholder="Client Name" required />
+      <input type="text" name="api_key" placeholder="API Key (leave blank to auto-generate)" />
+      <button type="submit" class="primary">Save Client</button>
+    </form>
+
+    <table class="admin-table">
+      <thead><tr><th>Client</th><th>API Key</th></tr></thead>
+      <tbody>
+      {% for name, key in clients.items() %}
+        <tr><td>{{ name }}</td><td>{{ key }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

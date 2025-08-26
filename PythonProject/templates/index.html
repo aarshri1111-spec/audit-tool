@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AuditPro — Audit & Fraud Detection</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">Audit<span>Pro</span></div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How it Works</a>
+      <a href="#app">Run Audit</a>
+      <a href="/admin?password=admin123">Admin</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Audit & Fraud Detection for Finance Teams</h1>
+      <p>Upload your data, detect duplicates and outliers, reconcile across datasets, and export reports in one click.</p>
+      <ul class="hero-points">
+        <li>Duplicate & outlier detection</li>
+        <li>Fuzzy vendor name matching</li>
+        <li>Cross-dataset reconciliation</li>
+        <li>Fraud Risk Score</li>
+        <li>PDF & Excel export</li>
+      </ul>
+      <a class="cta" href="#app">Run Your First Audit</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="features">
+    <h2>What You Get</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Smart Anomaly Detection</h3>
+        <p>Identify duplicate transactions, outliers by amount (IQR), and suspicious vendor similarities using fuzzy matching.</p>
+      </div>
+      <div class="card">
+        <h3>Cross-Dataset Checks</h3>
+        <p>Upload two files (e.g., Invoices vs Payments) to find unmatched invoices and unmatched payments instantly.</p>
+      </div>
+      <div class="card">
+        <h3>Fraud Risk Score</h3>
+        <p>Weighted score from 0–100 based on duplicates, outliers, and vendor similarity rates.</p>
+      </div>
+      <div class="card">
+        <h3>Professional Reports</h3>
+        <p>Download executive-ready PDF and Excel with detailed sheets and a summary page.</p>
+      </div>
+      <div class="card">
+        <h3>API Keys per Client</h3>
+        <p>Simple access control via API key. Manage clients from the admin panel.</p>
+      </div>
+      <div class="card">
+        <h3>CSV & Excel Support</h3>
+        <p>Upload .csv, .xls, or .xlsx files. Columns auto-detected with sensible defaults and synonyms.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it Works -->
+  <section id="how" class="how">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step"><span>1</span> Enter your API key</div>
+      <div class="step"><span>2</span> Upload your primary file (e.g., Invoices)</div>
+      <div class="step"><span>3</span> (Optional) Upload a second file (e.g., Payments)</div>
+      <div class="step"><span>4</span> Click Analyze to see results and export</div>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="app" class="app">
+    <h2>Run Audit</h2>
+    <form id="auditForm">
+      <div class="form-row">
+        <input type="text" name="api_key" placeholder="API Key (e.g. test1234)" required />
+        <input type="text" name="client_name" placeholder="Client name for PDF (optional)" />
+      </div>
+      <div class="form-row">
+        <label class="file">
+          <span>Primary File (CSV/XLS/XLSX)</span>
+          <input type="file" name="file" accept=".csv,.xls,.xlsx" required />
+        </label>
+        <label class="file">
+          <span>Secondary File (optional for reconciliation)</span>
+          <input type="file" name="file2" accept=".csv,.xls,.xlsx" />
+        </label>
+      </div>
+      <div class="form-row">
+        <button type="submit" class="primary">Analyze</button>
+        <button type="button" id="exportExcel" class="secondary">Export Excel</button>
+        <button type="button" id="exportPDF" class="secondary">Export PDF</button>
+      </div>
+      <div id="status" class="status"></div>
+    </form>
+
+    <!-- Results -->
+    <div id="results" class="results hidden">
+      <div class="summary-cards">
+        <div class="card">
+          <h4>Total Rows</h4><div id="totalRows">-</div>
+        </div>
+        <div class="card">
+          <h4>Duplicates</h4><div id="duplicateCount">-</div>
+        </div>
+        <div class="card">
+          <h4>Outliers</h4><div id="outlierCount">-</div>
+        </div>
+        <div class="card">
+          <h4>Similar Vendors</h4><div id="similarVendorCount">-</div>
+        </div>
+        <div class="card risk">
+          <h4>Fraud Risk Score</h4>
+          <div class="gauge"><span id="fraudScore">-</span></div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <canvas id="pieChart"></canvas>
+        <canvas id="comboChart"></canvas>
+      </div>
+
+      <div class="detected">
+        <h3>Detected Columns</h3>
+        <p><strong>Vendor:</strong> <span id="colVendor">-</span> |
+           <strong>Amount:</strong> <span id="colAmount">-</span> |
+           <strong>Invoice:</strong> <span id="colInvoice">-</span></p>
+      </div>
+
+      <h3>Duplicate Rows</h3>
+      <table id="duplicatesTable"><thead></thead><tbody></tbody></table>
+
+      <h3>Outlier Rows</h3>
+      <table id="outliersTable"><thead></thead><tbody></tbody></table>
+
+      <h3>Similar Vendor Name Pairs</h3>
+      <table id="similarVendorsTable">
+        <thead><tr><th>Vendor 1</th><th>Vendor 2</th><th>Similarity %</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="recon">
+        <h3>Reconciliation (Cross-Dataset)</h3>
+        <p>Unmatched Invoices: <strong id="unmatchedInvoices">0</strong> |
+           Unmatched Payments: <strong id="unmatchedPayments">0</strong></p>
+
+        <h4>Unmatched Invoices</h4>
+        <table id="unmatchedInvoicesTable"><thead></thead><tbody></tbody></table>
+
+        <h4>Unmatched Payments</h4>
+        <table id="unmatchedPaymentsTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© {{ 2025 }} AuditPro. Audit & Fraud Detection.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
